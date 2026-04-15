@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fátima.bet</title>
+    <style>
+        body {
+            background-color: rgb(150, 134, 134);
+            color: rgb(255, 255, 255);
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding-top: 50px;
+            position: relative;
+            height: 100vh;
+        }
+        h1 {
+            font-size: 60px;
+            margin-bottom: 50px;
+            top: 10%;
+            color: black;
+        }
+        #girarButton {
+            background-color: rgba(0, 255, 0, 0.616);
+            color: rgb(0, 0, 0);
+            border: none;
+            padding: 15px 30px;
+            font-size: 40px;
+            position: absolute;
+            left: 50%;
+            top: 90%;
+            transform: translate(-50%, -50%);
+            transition: opacity 0.3s ease;
+        }
+        #roleta {
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            position: absolute;
+            left: 50%;
+            top: 53%;
+            transform: translate(-50%, -50%) rotate(-90deg);
+            overflow: hidden;
+            background: conic-gradient(
+                red 0% 16.6%,
+                green 16.6% 33.3%,
+                blue 33.3% 50%,
+                rgb(255, 0, 200) 50% 66.6%,
+                purple 66.6% 83.3%,
+                orange 83.3% 100%
+            );
+            border: 2px solid rgb(0, 0, 0);
+            z-index: 2;
+        }
+        .item {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform-origin: 0 0;
+            color: rgb(255, 255, 255);
+            font-size: 14px;
+            z-index: 3;
+        }
+        .texto {
+            display: block;
+            position:absolute;
+            left: 0;
+            top: 0;
+            white-space: nowrap;
+            transform: translate(-50%,-50%) scale(0.8);
+            text-align: center;
+            width: 120px;
+            transition: color 0.3s ease, text-shadow 0.3s ease;
+            font-size: 16px;
+            max-width: 120px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 4;
+        }
+
+        #overlay {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            z-index: 1000;
+        }
+        
+        #caixaResultado {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: white;
+            color: rgb(0, 0, 0);
+            padding: 20px;
+            font-size: 24px;
+            display: none;
+            z-index: 1001;
+        }
+
+        #ponteiro {
+            position: absolute;
+            left: 50%;
+            top: 270px;
+            transform: translateX(-50%);
+
+            width: 0;
+            height: 0;
+
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 30px solid white;
+
+            z-index: 10;
+        }
+        #destaque {
+            position: absolute;
+            left: 50%;
+            top: 53%;
+            transform: translate(-50%, -50%);
+            width: 500px;
+            height: 500px;
+            border-radius: 50%;
+            z-index: 1;
+            filter: blur(4px);
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        #centro {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 5;
+            border: 2px solid black;
+        }
+        #saldoBox {
+            font-size: 30px;
+            margin-bottom: 20px;
+            color: black;
+        }
+    </style>
+</head>
+<body>
+    <h1>🍀Cassino Fátima🍀</h1>
+    <div id="saldoBox">
+        Saldo: R$ <span id="saldo">1000 💸</span>
+    </div>
+    
+    <p id="resultado"></p>
+
+    <div id="ponteiro"></div>
+
+    
+
+    <div id="roleta">
+        <span class="item" style="transform: rotate(0deg) translateY(-110px)">
+            <span class="texto" data-index="0" style="transform: rotate(-240deg)">100</span>
+        </span>
+        <span class="item" style="transform: rotate(60deg) translateY(-110px)">
+            <span class="texto" data-index="1" style="transform: rotate(-240deg)">-50</span>
+        </span>
+        <span class="item" style="transform: rotate(120deg) translateY(-110px)">
+            <span class="texto" data-index="2" style="transform: rotate(-240deg)">200</span>
+        </span>
+        <span class="item" style="transform: rotate(180deg) translateY(-110px)">
+            <span class="texto" data-index="3" style="transform: rotate(-240deg)">-100</span>
+        </span>
+        <span class="item" style="transform: rotate(240deg) translateY(-110px)">
+            <span class="texto" data-index="4" style="transform: rotate(-240deg)">500</span>
+        </span>
+        <span class="item" style="transform: rotate(300deg) translateY(-110px)">
+            <span class="texto" data-index="5" style="transform: rotate(-240deg)">-200</span>
+        </span>
+        <div id="centro"></div>
+    </div>
+    <div id="destaque"></div>
+    <div id="overlay"></div>
+
+    <div id="caixaResultado">Você ganhou!</div>
+
+    
+    <button id="girarButton">Girar</button>
+        <script>
+            let saldo = 1000;
+            const saldoTexto = document.getElementById("saldo");
+            const botao = document.getElementById("girarButton");
+            const overlay = document.getElementById("overlay");
+            const caixa = document.getElementById("caixaResultado");
+            botao.onclick = function() {
+                caixa.style.display = "none";
+                overlay.style.display = "none";
+                const destaque = document.getElementById("destaque");
+                const textos = document.querySelectorAll(".texto");
+                destaque.style.opacity = "0";
+                textos.forEach(t => {
+                    t.style.transition = "none";
+                    t.style.color = "white";
+                    t.style.textShadow = "none";
+                });
+                setTimeout(() => {
+                    textos.forEach(t => {
+                        t.style.color = "white";
+                        t.style.textShadow = "none";
+                        t.style.transition = "color 0.3s ease, text-shadow 0.3s ease";
+                    });
+                }, 50);
+                const cores = [
+                    "rgba(255, 0, 0, 0.8)",
+                    "rgba(0, 128, 0, 0.8)",
+                    "rgba(0, 0, 255, 0.8)",
+                    "rgba(255, 0, 200, 0.8)",
+                    "rgba(128, 0, 128, 0.8)",
+                    "rgba(255, 165, 0, 0.8)"
+                ];
+                let numero = Math.floor(Math.random() * premios.length);
+                let anguloPorPremio = 360 / premios.length;
+                let giros = 10;
+                let anguloAlvo = numero * anguloPorPremio + (anguloPorPremio / 2);
+                let giro = (360 * giros) - anguloAlvo;
+                destaque.style.transition = "none";
+                destaque.style.transform = `translate(-50%, -50%) rotate(${giro}deg)`;
+                let cor = cores[numero];
+                roleta.style.transition = "none";
+                roleta.style.transform = `translate(-50%, -50%) rotate(-90deg)`;
+                roleta.offsetHeight;
+                roleta.style.transition = "transform 4s cubic-bezier(0.2, 0.8, 0.3, 1)";
+                roleta.style.transform = `translate(-50%, -50%) rotate(${giro}deg)`;
+                destaque.style.transition = "transform 4s cubic-bezier(0.2, 0.8, 0.3, 1)";
+                botao.style.opacity = "0";
+                botao.style.pointerEvents = "none";
+                botao.disabled = true;
+                setTimeout(() => {
+                    overlay.style.display = "block";
+                    caixa.style.display = "block";
+                    let valor = premios[numero];
+                    saldo += valor;
+                    if (valor > 0){
+                        caixa.innerHTML = `Você ganhou R$ ${valor}🎰!`;
+                    }
+                    else if (valor === 0){
+                        caixa.innerHTML = `Não ganhou nada! Não desanima 😉`;
+                    }
+                    else {
+                        caixa.innerHTML = `Você perdeu ${Math.abs(valor)} reais! Vai parar com perda? 😱`;
+                    }
+                    saldoTexto.innerHTML = saldo;
+                    let inicio = numero * anguloPorPremio;
+                    let fim = inicio + anguloPorPremio;
+                    destaque.style.background = `conic-gradient(
+                        transparent ${inicio}deg,
+                        ${cor} ${inicio}deg ${fim}deg,
+                        transparent ${fim}deg
+                    )`;
+                    destaque.style.opacity = "1";
+                    textos[numero].style.color = cor;
+                    textos[numero].style.textShadow = `0 0 10px ${cor}`;
+                    botao.disabled = false;
+                    overlay.onclick = function() {
+                        overlay.style.display = "none";
+                        caixa.style.display = "none";
+                        botao.style.opacity = "1";
+                        botao.style.pointerEvents = "auto";
+                        destaque.style.opacity = "0";
+                    };
+                }, 4000);
+            };
+            const premios = [100, -50, 200, -100, 500, -200];
+        </script>
+    
+</body>
+</html>
