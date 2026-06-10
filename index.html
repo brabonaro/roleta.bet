@@ -1,280 +1,491 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Fátima.bet</title>
+    <title>Sorteio de Nomes</title>
     <style>
         body {
-            background-color: rgb(150, 134, 134);
-            color: rgb(255, 255, 255);
-            font-family: Arial, sans-serif;
-            text-align: center;
-            padding-top: 50px;
-            position: relative;
-            height: 100vh;
-        }
-        h1 {
-            font-size: 60px;
-            margin-bottom: 50px;
-            top: 10%;
-            color: black;
-        }
-        #girarButton {
-            background-color: rgba(0, 255, 0, 0.616);
-            color: rgb(0, 0, 0);
-            border: none;
-            padding: 15px 30px;
-            font-size: 40px;
-            position: absolute;
-            left: 50%;
-            top: 90%;
-            transform: translate(-50%, -50%);
-            transition: opacity 0.3s ease;
-        }
-        #roleta {
-            width: 500px;
-            height: 500px;
-            border-radius: 50%;
-            position: absolute;
-            left: 50%;
-            top: 53%;
-            transform: translate(-50%, -50%) rotate(-90deg);
-            overflow: hidden;
-            background: conic-gradient(
-                red 0% 16.6%,
-                green 16.6% 33.3%,
-                blue 33.3% 50%,
-                rgb(255, 0, 200) 50% 66.6%,
-                purple 66.6% 83.3%,
-                orange 83.3% 100%
-            );
-            border: 2px solid rgb(0, 0, 0);
-            z-index: 2;
-        }
-        .item {
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            transform-origin: 0 0;
-            color: rgb(255, 255, 255);
-            font-size: 14px;
-            z-index: 3;
-        }
-        .texto {
-            display: block;
-            position:absolute;
-            left: 0;
-            top: 0;
-            white-space: nowrap;
-            transform: translate(-50%,-50%) scale(0.8);
-            text-align: center;
-            width: 120px;
-            transition: color 0.3s ease, text-shadow 0.3s ease;
-            font-size: 16px;
-            max-width: 120px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            z-index: 4;
-        }
-
-        #overlay {
-            position: fixed;
-            left: 0;
-            top: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.7);
-            display: none;
-            z-index: 1000;
-        }
-        
-        #caixaResultado {
-            position: absolute;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            background: white;
-            color: rgb(0, 0, 0);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f0f2f5;
             padding: 20px;
-            font-size: 24px;
-            display: none;
-            z-index: 1001;
+            box-sizing: border-box;
         }
 
-        #ponteiro {
-            position: absolute;
-            left: 50%;
-            top: 270px;
-            transform: translateX(-50%);
+        h1 {
+            color: #2f3542;
+            margin-top: 0;
+            margin-bottom: 20px;
+            font-size: 36px;
+            text-align: center;
+        }
 
+        .conteudo-principal {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .bloco-roleta {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            flex-shrink: 0;
+        }
+
+        .roleta-container {
+            position: relative;
+            width: 450px;
+            height: 450px;
+            max-width: 90vw;
+            max-height: 90vw;
+        }
+
+        .seta {
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
             width: 0;
             height: 0;
-
             border-left: 20px solid transparent;
             border-right: 20px solid transparent;
-            border-top: 30px solid white;
-
+            border-top: 40px solid #ff4757;
             z-index: 10;
         }
-        #destaque {
-            position: absolute;
-            left: 50%;
-            top: 53%;
-            transform: translate(-50%, -50%);
-            width: 500px;
-            height: 500px;
+
+        .roleta {
+            width: 100%;
+            height: 100%;
             border-radius: 50%;
-            z-index: 1;
-            filter: blur(4px);
+            border: 6px solid #2f3542;
+            position: relative;
+            overflow: hidden;
+            transition: transform 4s cubic-bezier(0.1, 0.8, 0.1, 1);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+            background: #ced6e0;
+        }
+
+        .fatia {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            transform-origin: center;
+        }
+
+        .fatia span {
+            position: absolute;
+            top: 45px; 
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 16px;
+            font-weight: bold;
+            color: white;
+            text-transform: uppercase;
+            text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.8);
+        }
+
+        .caixa-participantes {
+            background-color: white;
+            border: 2px solid #ced6e0;
+            border-radius: 16px;
+            padding: 25px;
+            width: 320px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            align-self: flex-start;
+            margin-top: 10px;
+            max-height: 550px;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+
+        .caixa-participantes h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #57606f;
+            border-bottom: 2px solid #f1f2f6;
+            padding-bottom: 10px;
+            font-size: 20px;
+        }
+
+        .area-scroll {
+            overflow-y: auto;
+            flex-grow: 1;
+            padding-right: 5px;
+            margin-bottom: 15px;
+        }
+
+        .item-participante {
+            display: flex;
+            align-items: center;
+            margin-bottom: 10px;
+            background-color: #f1f2f6;
+            border-radius: 8px;
+            padding: 4px 12px;
+            border: 2px solid transparent;
+        }
+
+        .item-participante::before {
+            content: "";
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 12px;
+            background-color: #2ed573;
+            flex-shrink: 0;
+        }
+
+        .input-nome {
+            width: 100%;
+            border: none;
+            background: transparent;
+            padding: 8px 0;
+            font-size: 16px;
+            font-weight: bold;
+            color: #2f3542;
+            text-transform: uppercase;
+            outline: none;
+        }
+
+        .btn-remover {
+            background: none;
+            border: none;
+            color: #ff4757;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            padding: 0 5px;
+        }
+
+        .btn-adicionar {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            background-color: #54a0ff;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-adicionar:hover { background-color: #2e86de; }
+
+        .item-participante.eliminado {
             opacity: 0.4;
-            pointer-events: none;
+            background-color: #dfe4ea;
         }
-        #centro {
-            position: absolute;
-            width: 80px;
-            height: 80px;
-            background: white;
-            border-radius: 50%;
-            left: 50%;
-            top: 50%;
-            transform: translate(-50%, -50%);
-            z-index: 5;
-            border: 2px solid black;
+        .item-participante.eliminado::before { background-color: #ff4757; }
+        .item-participante.eliminado .input-nome { text-decoration: line-through; }
+
+        .btn-principal {
+            padding: 15px 40px;
+            font-size: 22px;
+            font-weight: bold;
+            color: white;
+            background-color: #2ed573;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            transition: background 0.2s, transform 0.1s;
         }
-        #saldoBox {
-            font-size: 30px;
-            margin-bottom: 20px;
-            color: black;
+        .btn-principal:hover { background-color: #26af5f; }
+        .btn-principal:active { transform: scale(0.98); }
+        .btn-principal:disabled { background-color: #ced6e0; cursor: not-allowed; }
+
+        /* Estilo do novo botão de reset */
+        .btn-reset {
+            padding: 10px 25px;
+            font-size: 16px;
+            font-weight: bold;
+            color: #57606f;
+            background-color: #dfe4ea;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-reset:hover { background-color: #ced6e0; color: #2f3542; }
+
+        #resultado {
+            font-size: 28px;
+            font-weight: bold;
+            color: #2f3542;
+            min-height: 38px;
+            text-align: center;
+        }
+
+        @media (max-width: 850px) {
+            .conteudo-principal {
+                flex-direction: column;
+                gap: 30px;
+            }
+            
+            .caixa-participantes {
+                width: 100%;
+                max-width: 450px;
+            }
+
+            h1 {
+                font-size: 28px;
+            }
+
+            .fatia span {
+                font-size: 13px;
+                top: 30px;
+            }
         }
     </style>
 </head>
 <body>
-    <h1>🍀Cassino Fátima🍀</h1>
-    <div id="saldoBox">
-        Saldo: R$ <span id="saldo">1000 💸</span>
+
+    <h1>Roleta</h1>
+    
+    <div class="conteudo-principal">
+        
+        <div class="bloco-roleta">
+            <div class="roleta-container">
+                <div class="seta"></div>
+                <div class="roleta" id="roleta"></div>
+            </div>
+
+            <button id="btnGirar" class="btn-principal" onclick="girarRoleta()">Girar Roleta</button>
+            <button id="btnReset" class="btn-reset" onclick="resetarJogo()">Resetar Roleta</button>
+            <div id="resultado"></div>
+        </div>
+
+        <div class="caixa-participantes">
+            <h3 id="qtdParticipantes">Participantes (6)</h3>
+            
+            <div class="area-scroll">
+                <div class="lista-nomes" id="listaContainers">
+                    </div>
+            </div>
+
+            <button class="btn-adicionar" id="btnAdd" onclick="adicionarNovoInput()">+ Adicionar Nome</button>
+        </div>
+
     </div>
+
+<script>
+    let listaNomes = ["Lucas", "Filipe", "Silva", "Lorenzo", "Vini", "André"];
     
-    <p id="resultado"></p>
-
-    <div id="ponteiro"></div>
-
+    // 🎯 SUA SEQUÊNCIA SECRETA
+    const ordemDosVencedores = [2, 0, 4, 1, 3, 5]; 
     
-
-    <div id="roleta">
-        <span class="item" style="transform: rotate(0deg) translateY(-110px)">
-            <span class="texto" data-index="0" style="transform: rotate(-240deg)">100</span>
-        </span>
-        <span class="item" style="transform: rotate(60deg) translateY(-110px)">
-            <span class="texto" data-index="1" style="transform: rotate(-240deg)">-50</span>
-        </span>
-        <span class="item" style="transform: rotate(120deg) translateY(-110px)">
-            <span class="texto" data-index="2" style="transform: rotate(-240deg)">200</span>
-        </span>
-        <span class="item" style="transform: rotate(180deg) translateY(-110px)">
-            <span class="texto" data-index="3" style="transform: rotate(-240deg)">-100</span>
-        </span>
-        <span class="item" style="transform: rotate(240deg) translateY(-110px)">
-            <span class="texto" data-index="4" style="transform: rotate(-240deg)">500</span>
-        </span>
-        <span class="item" style="transform: rotate(300deg) translateY(-110px)">
-            <span class="texto" data-index="5" style="transform: rotate(-240deg)">-200</span>
-        </span>
-        <div id="centro"></div>
-    </div>
-    <div id="destaque"></div>
-    <div id="overlay"></div>
-
-    <div id="caixaResultado">Você ganhou!</div>
-
+    const coresfatias = ["#ff6b81", "#70a1ff", "#7bed9f", "#eccc68", "#ffa502", "#1e90ff", "#a29bfe", "#fd79a8", "#00cec9", "#fab1a0"];
     
-    <button id="girarButton">Girar</button>
-        <script>
-            let saldo = 1000;
-            const saldoTexto = document.getElementById("saldo");
-            const botao = document.getElementById("girarButton");
-            const overlay = document.getElementById("overlay");
-            const caixa = document.getElementById("caixaResultado");
-            botao.onclick = function() {
-                caixa.style.display = "none";
-                overlay.style.display = "none";
-                const destaque = document.getElementById("destaque");
-                const textos = document.querySelectorAll(".texto");
-                destaque.style.opacity = "0";
-                textos.forEach(t => {
-                    t.style.transition = "none";
-                    t.style.color = "white";
-                    t.style.textShadow = "none";
-                });
-                setTimeout(() => {
-                    textos.forEach(t => {
-                        t.style.color = "white";
-                        t.style.textShadow = "none";
-                        t.style.transition = "color 0.3s ease, text-shadow 0.3s ease";
-                    });
-                }, 50);
-                const cores = [
-                    "rgba(255, 0, 0, 0.8)",
-                    "rgba(0, 128, 0, 0.8)",
-                    "rgba(0, 0, 255, 0.8)",
-                    "rgba(255, 0, 200, 0.8)",
-                    "rgba(128, 0, 128, 0.8)",
-                    "rgba(255, 165, 0, 0.8)"
-                ];
-                let numero = Math.floor(Math.random() * premios.length);
-                let anguloPorPremio = 360 / premios.length;
-                let giros = 10;
-                let anguloAlvo = numero * anguloPorPremio + (anguloPorPremio / 2);
-                let giro = (360 * giros) - anguloAlvo;
-                destaque.style.transition = "none";
-                destaque.style.transform = `translate(-50%, -50%) rotate(${giro}deg)`;
-                let cor = cores[numero];
-                roleta.style.transition = "none";
-                roleta.style.transform = `translate(-50%, -50%) rotate(-90deg)`;
-                roleta.offsetHeight;
-                roleta.style.transition = "transform 4s cubic-bezier(0.2, 0.8, 0.3, 1)";
-                roleta.style.transform = `translate(-50%, -50%) rotate(${giro}deg)`;
-                destaque.style.transition = "transform 4s cubic-bezier(0.2, 0.8, 0.3, 1)";
-                botao.style.opacity = "0";
-                botao.style.pointerEvents = "none";
-                botao.disabled = true;
-                setTimeout(() => {
-                    overlay.style.display = "block";
-                    caixa.style.display = "block";
-                    let valor = premios[numero];
-                    saldo += valor;
-                    if (valor > 0){
-                        caixa.innerHTML = `Você ganhou R$ ${valor}🎰!`;
-                    }
-                    else if (valor === 0){
-                        caixa.innerHTML = `Não ganhou nada! Não desanima 😉`;
-                    }
-                    else {
-                        caixa.innerHTML = `Você perdeu ${Math.abs(valor)} reais! Vai parar com perda? 😱`;
-                    }
-                    saldoTexto.innerHTML = saldo;
-                    let inicio = numero * anguloPorPremio;
-                    let fim = inicio + anguloPorPremio;
-                    destaque.style.background = `conic-gradient(
-                        transparent ${inicio}deg,
-                        ${cor} ${inicio}deg ${fim}deg,
-                        transparent ${fim}deg
-                    )`;
-                    destaque.style.opacity = "1";
-                    textos[numero].style.color = cor;
-                    textos[numero].style.textShadow = `0 0 10px ${cor}`;
-                    botao.disabled = false;
-                    overlay.onclick = function() {
-                        overlay.style.display = "none";
-                        caixa.style.display = "none";
-                        botao.style.opacity = "1";
-                        botao.style.pointerEvents = "auto";
-                        destaque.style.opacity = "0";
-                    };
-                }, 4000);
-            };
-            const premios = [100, -50, 200, -100, 500, -200];
-        </script>
-    
+    let voltasCompletas = 0;
+    let rodadaAtual = 0;
+    let indicesEliminados = []; 
+
+    construirListaInputs();
+
+    function construirListaInputs() {
+        const container = document.getElementById('listaContainers');
+        container.innerHTML = "";
+
+        listaNomes.forEach((nome, index) => {
+            const item = document.createElement('div');
+            item.className = "item-participante";
+            item.id = `container-${index}`;
+
+            const input = document.createElement('input');
+            input.type = "text";
+            input.className = "input-nome";
+            input.id = `input-${index}`;
+            input.value = nome;
+            input.oninput = atualizarRoleta;
+
+            const btnExcluir = document.createElement('button');
+            btnExcluir.className = "btn-remover";
+            btnExcluir.innerText = "✕";
+            btnExcluir.onclick = () => removerNome(index);
+
+            item.appendChild(input);
+            item.appendChild(btnExcluir);
+            container.appendChild(item);
+        });
+
+        atualizarRoleta();
+    }
+
+    function adicionarNovoInput() {
+        salvarNomesAtuais();
+        listaNomes.push(`Item ${listaNomes.length + 1}`);
+        construirListaInputs();
+        const scrollArea = document.querySelector('.area-scroll');
+        scrollArea.scrollTop = scrollArea.scrollHeight;
+    }
+
+    function removerNome(index) {
+        if (listaNomes.length <= 2) {
+            alert("A roleta precisa de pelo menos 2 participantes!");
+            return;
+        }
+        salvarNomesAtuais();
+        listaNomes.splice(index, 1);
+        construirListaInputs();
+    }
+
+    function salvarNomesAtuais() {
+        listaNomes = listaNomes.map((_, i) => {
+            const input = document.getElementById(`input-${i}`);
+            return input ? input.value.trim() : `Item ${i+1}`;
+        });
+    }
+
+    function atualizarRoleta() {
+        const roleta = document.getElementById('roleta');
+        const qtdParticipantes = document.getElementById('qtdParticipantes');
+        
+        salvarNomesAtuais();
+        
+        let ativosAtuais = [];
+        listaNomes.forEach((nome, index) => {
+            if (!indicesEliminados.includes(index)) {
+                ativosAtuais.push({ nome: nome, idOriginal: index });
+            }
+        });
+
+        qtdParticipantes.innerText = `Participantes (${ativosAtuais.length})`;
+
+        if (rodadaAtual >= ordemDosVencedores.length || ativosAtuais.length === 0) {
+            roleta.innerHTML = "<div style='text-align:center; padding-top:45%; font-weight:bold; color:#2f3542;'>FIM DO JOGO!</div>";
+            roleta.style.background = "#ced6e0";
+            document.getElementById('btnGirar').disabled = true;
+            return;
+        }
+
+        const tamanhoFatia = 360 / ativosAtuais.length;
+        let conicGradientString = "";
+        let fatiasHTML = "";
+
+        ativosAtuais.forEach((item, i) => {
+            const inicioGrau = i * tamanhoFatia;
+            const fimGrau = (i + 1) * tamanhoFatia;
+            const cor = coresfatias[item.idOriginal % coresfatias.length];
+
+            conicGradientString += `${cor} ${inicioGrau}deg ${fimGrau}deg${i === ativosAtuais.length - 1 ? '' : ', '}`;
+
+            const anguloTexto = inicioGrau + (tamanhoFatia / 2);
+            fatiasHTML += `<div class="fatia" style="transform: rotate(${anguloTexto}deg);"><span>${item.nome}</span></div>`;
+        });
+
+        roleta.style.background = `conic-gradient(${conicGradientString})`;
+        roleta.innerHTML = fatiasHTML;
+    }
+
+    function girarRoleta() {
+        const btn = document.getElementById('btnGirar');
+        const roleta = document.getElementById('roleta');
+        const txtResultado = document.getElementById('resultado');
+        
+        bloquearInterface(true);
+
+        const indiceDoVencedor = ordemDosVencedores[rodadaAtual];
+        const inputVencedor = document.getElementById(`input-${indiceDoVencedor}`);
+        const vencedor = inputVencedor.value.trim() || `Item ${indiceDoVencedor + 1}`;
+        
+        let ativosAtuais = [];
+        listaNomes.forEach((nome, index) => {
+            if (!indicesEliminados.includes(index)) {
+                ativosAtuais.push({ nome: nome, idOriginal: index });
+            }
+        });
+
+        const posicaoVisualDoVencedor = ativosAtuais.findIndex(item => item.idOriginal === indiceDoVencedor);
+        const tamanhoFatia = 360 / ativosAtuais.length;
+        const anguloVencedor = (posicaoVisualDoVencedor * tamanhoFatia) + (tamanhoFatia / 2);
+
+        txtResultado.innerText = "Girando...";
+        voltasCompletas += 5;
+        const grausParaGirar = (voltasCompletas * 360) - anguloVencedor;
+
+        roleta.style.transform = `rotate(${grausParaGirar}deg)`;
+
+        setTimeout(() => {
+            txtResultado.innerText = `Resultado: ${vencedor.toUpperCase()}!`;
+            
+            const containerVencedor = document.getElementById(`container-${indiceDoVencedor}`);
+            if (containerVencedor) containerVencedor.classList.add('eliminado');
+            
+            indicesEliminados.push(indiceDoVencedor);
+            rodadaAtual++;
+
+            setTimeout(() => {
+                atualizarRoleta(); 
+                bloquearInterface(false);
+                if (rodadaAtual < ordemDosVencedores.length) {
+                    btn.disabled = false;
+                }
+            }, 1500);
+
+        }, 4000); 
+    }
+
+    // 🔄 LÓGICA DO RESET DO JOGO
+    function resetarJogo() {
+        // 1. Zera o controle de rodadas e limpa os eliminados
+        rodadaAtual = 0;
+        indicesEliminados = [];
+        voltasCompletas = 0;
+
+        // 2. Reseta a rotação visual da roleta física de volta pro zero
+        const roleta = document.getElementById('roleta');
+        roleta.style.transition = 'none'; // Desliga a animação temporariamente para voltar rápido
+        roleta.style.transform = 'rotate(0deg)';
+        
+        // Força o navegador a entender o reset de rotação antes de ligar a animação de novo
+        setTimeout(() => {
+            roleta.style.transition = 'transform 4s cubic-bezier(0.1, 0.8, 0.1, 1)';
+        }, 50);
+
+        // 3. Limpa o texto de resultado da tela
+        document.getElementById('resultado').innerText = "";
+
+        // 4. Remove o estilo de riscado de todas as caixas laterais
+        for (let i = 0; i < listaNomes.length; i++) {
+            const container = document.getElementById(`container-${i}`);
+            if (container) container.classList.remove('eliminado');
+        }
+
+        // 5. Destrava tudo e reconstrói as fatias
+        bloquearInterface(false);
+        atualizarRoleta();
+    }
+
+    function bloquearInterface(status) {
+        document.getElementById('btnGirar').disabled = status;
+        document.getElementById('btnAdd').disabled = status;
+        document.getElementById('btnReset').disabled = status; // Bloqueia o reset enquanto gira
+        
+        for (let i = 0; i < listaNomes.length; i++) {
+            const input = document.getElementById(`input-${i}`);
+            if (input) input.disabled = status;
+            
+            const item = document.getElementById(`container-${i}`);
+            const btnExcluir = item ? item.querySelector('.btn-remover') : null;
+            if (btnExcluir) btnExcluir.style.display = status ? 'none' : 'inline-block';
+        }
+    }
+</script>
+
 </body>
 </html>
